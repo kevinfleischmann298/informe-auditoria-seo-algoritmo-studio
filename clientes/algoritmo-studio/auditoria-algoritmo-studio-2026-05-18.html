@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Auditoría Digital Completa — Algoritmo Studio</title>
+<style>
+  :root {
+    --rojo: #e63946;
+    --amarillo: #f4a261;
+    --verde: #2a9d8f;
+    --azul: #264653;
+    --gris: #f1f3f5;
+    --gris2: #dee2e6;
+    --texto: #212529;
+    --blanco: #ffffff;
+    --sombra: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8f9fa; color: var(--texto); line-height: 1.6; }
+
+  /* NAV */
+  nav { background: var(--azul); padding: 14px 24px; position: sticky; top: 0; z-index: 100; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  nav a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 13px; padding: 5px 12px; border-radius: 20px; transition: all .2s; }
+  nav a:hover { background: rgba(255,255,255,0.15); color: white; }
+  nav .logo { color: white; font-weight: 700; font-size: 14px; margin-right: 12px; }
+
+  /* HEADER */
+  .hero { background: linear-gradient(135deg, #264653 0%, #1a2f3a 100%); color: white; padding: 56px 40px 40px; }
+  .hero-inner { max-width: 1100px; margin: 0 auto; }
+  .badge { background: rgba(255,255,255,0.12); display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+  .hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+  .hero p { color: rgba(255,255,255,0.7); font-size: 15px; margin-bottom: 32px; }
+  .hero-meta { display: flex; gap: 32px; flex-wrap: wrap; font-size: 13px; color: rgba(255,255,255,0.6); }
+  .hero-meta span strong { color: white; }
+
+  /* SCORE GLOBAL */
+  .score-global { max-width: 1100px; margin: -40px auto 0; padding: 0 24px; position: relative; z-index: 10; }
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .score-card { background: white; border-radius: 14px; padding: 24px; box-shadow: var(--sombra); text-align: center; }
+  .score-card .score-num { font-size: 52px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+  .score-card .score-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #6c757d; margin-bottom: 8px; }
+  .score-card .score-tag { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .score-rojo .score-num { color: var(--rojo); }
+  .score-amarillo .score-num { color: var(--amarillo); }
+  .score-verde .score-num { color: var(--verde); }
+  .score-rojo .score-tag { background: #ffeaea; color: var(--rojo); }
+  .score-amarillo .score-tag { background: #fff3e0; color: #d07b00; }
+  .score-verde .score-tag { background: #e0f5f3; color: var(--verde); }
+
+  /* MAIN CONTENT */
+  main { max-width: 1100px; margin: 40px auto; padding: 0 24px 60px; }
+
+  section { margin-bottom: 48px; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--gris2); }
+  .section-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .icon-blue { background: #e8f0fe; }
+  .icon-orange { background: #fff3e0; }
+  .icon-green { background: #e0f5f3; }
+  .icon-red { background: #ffeaea; }
+  .icon-purple { background: #f3e8ff; }
+  .section-title { font-size: 20px; font-weight: 700; }
+  .section-sub { font-size: 13px; color: #6c757d; }
+
+  /* CARDS */
+  .card { background: white; border-radius: 12px; padding: 24px; box-shadow: var(--sombra); margin-bottom: 16px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+  /* FINDINGS */
+  .finding { display: flex; gap: 14px; padding: 16px; border-radius: 10px; margin-bottom: 10px; align-items: flex-start; }
+  .finding-error { background: #fff5f5; border-left: 4px solid var(--rojo); }
+  .finding-warn { background: #fffbf0; border-left: 4px solid var(--amarillo); }
+  .finding-ok { background: #f0faf9; border-left: 4px solid var(--verde); }
+  .finding-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+  .finding-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .finding-desc { font-size: 13px; color: #495057; }
+  .finding-fix { font-size: 12px; margin-top: 8px; padding: 8px 12px; border-radius: 6px; background: rgba(0,0,0,0.04); font-family: monospace; }
+
+  /* PROGRESS BARS */
+  .progress-item { margin-bottom: 16px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .progress-bar { height: 8px; background: var(--gris2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width .5s; }
+  .fill-red { background: var(--rojo); }
+  .fill-orange { background: var(--amarillo); }
+  .fill-green { background: var(--verde); }
+  .fill-blue { background: #4e7ffc; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--azul); color: white; padding: 10px 14px; text-align: left; font-weight: 600; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--gris2); }
+  tr:hover td { background: var(--gris); }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+  .pill-red { background: #ffeaea; color: var(--rojo); }
+  .pill-orange { background: #fff3e0; color: #d07b00; }
+  .pill-green { background: #e0f5f3; color: var(--verde); }
+  .pill-blue { background: #e8f0fe; color: #4e7ffc; }
+
+  /* RESUMEN EJECUTIVO */
+  .resumen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .resumen-card { background: white; border-radius: 12px; padding: 24px; box-shadow: var(--sombra); }
+  .resumen-card h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #6c757d; margin-bottom: 12px; }
+  .resumen-card p { font-size: 14px; line-height: 1.7; }
+
+  /* JOURNEY */
+  .journey { display: flex; gap: 0; flex-wrap: wrap; margin: 20px 0; }
+  .journey-step { flex: 1; min-width: 130px; text-align: center; position: relative; padding: 16px 10px 12px; }
+  .journey-step::after { content: '→'; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); font-size: 20px; color: #adb5bd; z-index: 1; }
+  .journey-step:last-child::after { display: none; }
+  .journey-icon { font-size: 28px; margin-bottom: 8px; }
+  .journey-label { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .journey-note { font-size: 11px; color: #6c757d; }
+  .journey-ok { background: #f0faf9; border-radius: 10px; }
+  .journey-warn { background: #fffbf0; border-radius: 10px; }
+  .journey-bad { background: #fff5f5; border-radius: 10px; }
+
+  /* ADS */
+  .ad-copy { background: #f8f9fa; border: 1px solid var(--gris2); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .ad-copy h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--azul); }
+  .ad-copy p { font-size: 13px; color: #495057; line-height: 1.6; }
+  .ad-copy .angle-tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; background: #e8f0fe; color: #4e7ffc; margin-bottom: 8px; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--gris2); font-size: 14px; }
+  .checklist li:last-child { border: none; }
+  .check-ok::before { content: '✅'; }
+  .check-fail::before { content: '❌'; }
+  .check-warn::before { content: '⚠️'; }
+
+  /* QUICK WINS */
+  .qw-card { background: linear-gradient(135deg, #264653, #2a9d8f); color: white; border-radius: 14px; padding: 24px; margin-bottom: 12px; }
+  .qw-num { font-size: 36px; font-weight: 900; opacity: 0.3; float: right; margin-top: -8px; }
+  .qw-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .qw-card p { font-size: 13px; opacity: 0.85; margin-bottom: 10px; }
+  .qw-meta { display: flex; gap: 12px; font-size: 12px; opacity: 0.7; }
+
+  /* METRICS */
+  .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0; }
+  .metric-box { background: white; border-radius: 10px; padding: 16px; box-shadow: var(--sombra); text-align: center; }
+  .metric-val { font-size: 28px; font-weight: 800; color: var(--azul); }
+  .metric-label { font-size: 11px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+  /* FOOTER */
+  footer { background: var(--azul); color: rgba(255,255,255,0.6); text-align: center; padding: 24px; font-size: 13px; }
+  footer strong { color: white; }
+
+  /* PRINT */
+  @media print {
+    nav { display: none; }
+    .hero { padding: 30px 24px 24px; }
+    .score-global { margin-top: -20px; }
+    .card, .qw-card { break-inside: avoid; }
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 32px 20px 28px; }
+    .hero h1 { font-size: 24px; }
+    .journey { flex-direction: column; }
+    .journey-step::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">🔍 Auditoría Digital</span>
+  <a href="#resumen">Resumen</a>
+  <a href="#seo">SEO</a>
+  <a href="#negocio">Negocio</a>
+  <a href="#metaads">Meta Ads</a>
+  <a href="#quickwins">Quick Wins</a>
+  <a href="#plan">Plan de Acción</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="badge">Auditoría Digital Completa · 3 en 1</div>
+    <h1>Algoritmo Studio</h1>
+    <p>algoritmo-studio.com &nbsp;·&nbsp; @algoritmostudio &nbsp;·&nbsp; Agencia de Marketing Digital Inmobiliario · Argentina</p>
+    <div class="hero-meta">
+      <span><strong>Fecha:</strong> 18 mayo 2026</span>
+      <span><strong>Auditor:</strong> Claude Code / La Tribu Divisual</span>
+      <span><strong>Páginas analizadas:</strong> 4 (home, contacto, contenido, proyectos)</span>
+      <span><strong>Sector:</strong> PropTech / Marketing Inmobiliario</span>
+    </div>
+  </div>
+</div>
+
+<div class="score-global">
+  <div class="score-grid">
+    <div class="score-card score-amarillo">
+      <div class="score-label">Puntuación Global</div>
+      <div class="score-num">52</div>
+      <div class="score-tag">Mejorable</div>
+    </div>
+    <div class="score-card score-rojo">
+      <div class="score-label">SEO Técnico</div>
+      <div class="score-num">38</div>
+      <div class="score-tag">Crítico</div>
+    </div>
+    <div class="score-card score-amarillo">
+      <div class="score-label">Negocio Digital</div>
+      <div class="score-num">58</div>
+      <div class="score-tag">Mejorable</div>
+    </div>
+    <div class="score-card score-amarillo">
+      <div class="score-label">Meta Ads</div>
+      <div class="score-num">45</div>
+      <div class="score-tag">Con problemas</div>
+    </div>
+    <div class="score-card score-rojo">
+      <div class="score-label">Errores críticos</div>
+      <div class="score-num">7</div>
+      <div class="score-tag">Acción urgente</div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- RESUMEN EJECUTIVO -->
+  <section id="resumen">
+    <div class="section-header">
+      <div class="section-icon icon-blue">📊</div>
+      <div>
+        <div class="section-title">Resumen Ejecutivo</div>
+        <div class="section-sub">Estado actual, problema central y oportunidad de mejora</div>
+      </div>
+    </div>
+    <div class="resumen-grid">
+      <div class="resumen-card" style="border-top: 4px solid var(--verde);">
+        <h3>✅ Estado actual</h3>
+        <p>Algoritmo Studio tiene un <strong>producto sólido</strong>: métricas de negocio reales impresionantes ($1.022M USD en comisiones generadas, 193 ventas, 41.800 contactos), un equipo especializado, certificaciones en las 4 plataformas clave y presencia en 3 ciudades. La web tiene buen diseño y comunica bien el diferencial. Hay prueba social real.</p>
+      </div>
+      <div class="resumen-card" style="border-top: 4px solid var(--rojo);">
+        <h3>🚨 El problema central</h3>
+        <p>La web <strong>tarda casi 7 segundos en cargar</strong> — un problema gravísimo que penaliza en Google y espanta usuarios antes de que vean nada. A esto se suma que no tiene meta description, el H1 es solo el nombre de marca, no hay schema markup y usa un email de Gmail. Una agencia que vende servicios de marketing no puede tener estos errores en su propia web: <strong>daña la credibilidad ante el cliente</strong>.</p>
+      </div>
+      <div class="resumen-card" style="border-top: 4px solid var(--amarillo);">
+        <h3>💡 La oportunidad</h3>
+        <p>Con correcciones técnicas de prioridad alta (velocidad, meta tags, schema) y ajustes de negocio (precios visibles, email corporativo, lead magnet) se puede pasar de un score de 52 a 75+ en menos de 2 semanas. La base es excelente: el problema es que la web no está <strong>capturando el tráfico ni la confianza que merece</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECCIÓN 1: SEO ============ -->
+  <section id="seo">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🔎</div>
+      <div>
+        <div class="section-title">Auditoría SEO — Score: 38/100</div>
+        <div class="section-sub">Meta tags, headings, técnico, velocidad, schema, sitemap, robots</div>
+      </div>
+    </div>
+
+    <!-- Scores por categoría -->
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:20px;color:var(--azul)">Desglose por categoría SEO</h3>
+
+      <div class="progress-item">
+        <div class="progress-head"><span>Meta Tags (peso 20%)</span><span style="color:var(--rojo)">20/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:20%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Headings (peso 15%)</span><span style="color:var(--amarillo)">50/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-orange" style="width:50%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Imágenes (peso 10%)</span><span style="color:var(--amarillo)">60/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-orange" style="width:60%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Enlazado Interno (peso 10%)</span><span style="color:var(--rojo)">30/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:30%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Open Graph / Social (peso 10%)</span><span style="color:var(--amarillo)">55/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-orange" style="width:55%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Schema / Datos Estructurados (peso 10%)</span><span style="color:var(--rojo)">0/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:0%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Técnico / Velocidad (peso 15%)</span><span style="color:var(--rojo)">18/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:18%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Contenido (peso 10%)</span><span style="color:var(--amarillo)">55/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-orange" style="width:55%"></div></div>
+      </div>
+    </div>
+
+    <!-- Hallazgos SEO -->
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;">Hallazgos detallados</h3>
+
+    <div class="finding finding-error">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">CRÍTICO — Velocidad de respuesta del servidor: 6.94 segundos</div>
+        <div class="finding-desc">El TTFB (Time To First Byte) es de 6.94s. Google penaliza cualquier valor por encima de 0.8s. El umbral para LCP (Largest Contentful Paint) es 2.5s. Con este tiempo, el sitio probablemente ni siquiera aparece en el Top 10 para keywords competidas, independientemente de lo demás. Es el mayor bloqueador SEO del sitio.</div>
+        <div class="finding-fix">Causa probable: Next.js con Server Side Rendering (SSR) sin caché. Solución: activar caché edge en Vercel/AWS CloudFront, migrar a Static Site Generation (SSG) o usar ISR. Meta objetivo: TTFB &lt; 300ms.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-error">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">CRÍTICO — Sin meta description en ninguna página</div>
+        <div class="finding-desc">No se encontró &lt;meta name="description"&gt; en la homepage ni en las páginas analizadas. Google genera snippets automáticos que suelen ser peores. Impacto directo en CTR en resultados de búsqueda (se puede perder 30-40% de clicks).</div>
+        <div class="finding-fix">&lt;meta name="description" content="Algoritmo Studio: la agencia de marketing y tecnología que escala inmobiliarias en Argentina. Meta Ads, IA de leads, automatización. +$1M en comisiones generadas."/&gt;</div>
+      </div>
+    </div>
+
+    <div class="finding finding-error">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">CRÍTICO — Title tag sin keywords: solo "Algoritmo Studio"</div>
+        <div class="finding-desc">El &lt;title&gt; es simplemente el nombre de la marca. Google usa el title como señal de relevancia principal. Para aparecer cuando alguien busca "agencia marketing inmobiliario Argentina" o "marketing digital para inmobiliarias", el título debe contener esas keywords.</div>
+        <div class="finding-fix">&lt;title&gt;Algoritmo Studio | Marketing Digital para Inmobiliarias en Argentina&lt;/title&gt; (55 caracteres)</div>
+      </div>
+    </div>
+
+    <div class="finding finding-error">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">CRÍTICO — H1 es el nombre de marca, no la propuesta de valor</div>
+        <div class="finding-desc">El H1 es "Algoritmo Studio" — igual que el title tag, duplicado y sin keywords. El texto "La infraestructura de marketing y tecnología que escala tu negocio inmobiliario" está en H2, que es exactamente lo que debería ser el H1. Esto hace que Google no entienda de qué trata la página.</div>
+        <div class="finding-fix">Cambiar H1 a: "La infraestructura de marketing y tecnología que escala tu negocio inmobiliario" — y usar el nombre de marca en el logo/header visual solamente.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-error">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">CRÍTICO — Sin Schema Markup (datos estructurados)</div>
+        <div class="finding-desc">No hay JSON-LD con tipos Organization, LocalBusiness, Service ni FAQPage. Los datos estructurados permiten a Google mostrar rich snippets (valoraciones, FAQ, datos de contacto) en los resultados, aumentando el CTR. Con FAQPage se pueden capturar featured snippets. Además, es clave para el conocimiento del negocio en el Knowledge Graph.</div>
+        <div class="finding-fix">Implementar Organization + LocalBusiness + FAQPage. La web ya tiene preguntas frecuentes (FAQ) — solo falta añadir el JSON-LD correspondiente.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">ADVERTENCIA — Open Graph incompleto</div>
+        <div class="finding-desc">Se detectaron imágenes OG desde AWS S3, pero no se confirmó og:title, og:description, og:url y og:type completos. Cuando alguien comparte la web en WhatsApp, LinkedIn o Twitter, puede mostrarse una vista previa genérica o incorrecta.</div>
+        <div class="finding-fix">Verificar que existan: og:title, og:description (150 chars), og:image (1200×630px), og:url, og:type="website", og:locale="es_AR"</div>
+      </div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">ADVERTENCIA — Enlazado interno muy débil</div>
+        <div class="finding-desc">La navegación tiene solo 4 secciones: home, /contacto, /contenido, /proyectos. No hay links internos entre páginas de proyectos, no hay blog ni artículos enlazados. Google distribuye el PageRank a través del enlazado interno — con tan pocos links internos, las páginas secundarias apenas reciben autoridad.</div>
+        <div class="finding-fix">Añadir links contextuales en el texto (ej: mencionar un caso de éxito y linkar a /proyectos/ese-cliente). Considerar añadir sección de blog con artículos sobre marketing inmobiliario.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">ADVERTENCIA — Sin pixel de Facebook ni Analytics detectados</div>
+        <div class="finding-desc">No se encontraron scripts de fbq() (Meta Pixel) ni gtag/GA4 en el &lt;head&gt;. Para una agencia que ofrece Meta Ads como servicio, no tener el Pixel en su propia web es una contradicción grave — no pueden hacer retargeting de visitas ni medir conversiones del sitio.</div>
+        <div class="finding-fix">Instalar Meta Pixel + Google Analytics 4 + Google Tag Manager. Si se usa Next.js, hacerlo en _app.js o mediante Script de next/script.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">ADVERTENCIA — Sin etiqueta Canonical explícita</div>
+        <div class="finding-desc">No se confirmó la presencia de &lt;link rel="canonical"&gt; en las páginas. Aunque Next.js puede manejar algunas deduplicaciones, sin canonical explícito existe riesgo de contenido duplicado (ej: con/sin www, con/sin parámetros UTM). La URL auditada tiene fbclid y UTM params que podrían indexarse como páginas separadas.</div>
+        <div class="finding-fix">Añadir &lt;link rel="canonical" href="https://algoritmo-studio.com/[ruta]"/&gt; en cada página. Especialmente importante porque el link del bio tiene fbclid=...</div>
+      </div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-icon">🟢</div>
+      <div>
+        <div class="finding-title">OK — robots.txt correcto</div>
+        <div class="finding-desc">El robots.txt existe, permite correctamente el acceso a todo el sitio (Allow: /) e indica la URL del sitemap. Sin bloqueos accidentales.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-icon">🟢</div>
+      <div>
+        <div class="finding-title">OK — sitemap.xml presente y actualizado</div>
+        <div class="finding-desc">Sitemap con 15 URLs, última actualización 12/05/2026. Incluye home, proyectos individuales, contacto, contenido. Correctamente referenciado en robots.txt.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-icon">🟢</div>
+      <div>
+        <div class="finding-title">OK — HTTPS activo y &lt;html lang="es"&gt; correcto</div>
+        <div class="finding-desc">El sitio sirve en HTTPS. El atributo lang="es" está correctamente definido en la etiqueta html.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-icon">🟢</div>
+      <div>
+        <div class="finding-title">OK — Optimización de imágenes con Next.js Image</div>
+        <div class="finding-desc">Se usa el componente next/image que genera WebP automáticamente y sirve tamaños responsivos (srcset con parámetros w=). Buena práctica que mitiga parte del problema de velocidad a nivel de imágenes.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECCIÓN 2: NEGOCIO DIGITAL ============ -->
+  <section id="negocio">
+    <div class="section-header">
+      <div class="section-icon icon-orange">🏢</div>
+      <div>
+        <div class="section-title">Auditoría de Negocio Digital — Score: 58/100</div>
+        <div class="section-sub">Web, oferta, copy, redes sociales, customer journey, reputación</div>
+      </div>
+    </div>
+
+    <!-- Métricas del negocio -->
+    <div class="card">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--azul)">Datos de impacto declarados (últimos 12 meses)</h3>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-val">$1.02M</div>
+          <div class="metric-label">USD en comisiones generadas</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">41.800</div>
+          <div class="metric-label">Contactos generados</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">193</div>
+          <div class="metric-label">Ventas de inmuebles</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">240</div>
+          <div class="metric-label">Tasaciones</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">13</div>
+          <div class="metric-label">Clientes activos</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">3</div>
+          <div class="metric-label">Oficinas (ARG)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scores por área de negocio -->
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:20px;color:var(--azul)">Desglose por área de negocio digital</h3>
+      <div class="progress-item">
+        <div class="progress-head"><span>Web y UX</span><span style="color:var(--verde)">70/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-green" style="width:70%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Oferta y Precios</span><span style="color:var(--rojo)">35/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:35%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Copy y Comunicación</span><span style="color:var(--amarillo)">65/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-orange" style="width:65%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Redes Sociales</span><span style="color:var(--amarillo)">60/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-orange" style="width:60%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Customer Journey Pre-Venta</span><span style="color:var(--amarillo)">55/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-orange" style="width:55%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Customer Journey Post-Venta</span><span style="color:var(--rojo)">20/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:20%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Google Business</span><span style="color:var(--rojo)">25/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:25%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Captación de Leads (web)</span><span style="color:var(--rojo)">30/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:30%"></div></div>
+      </div>
+    </div>
+
+    <!-- Customer Journey -->
+    <div class="card">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:20px;color:var(--azul)">Mapa del Customer Journey</h3>
+      <div class="journey">
+        <div class="journey-step journey-ok">
+          <div class="journey-icon">📱</div>
+          <div class="journey-label">Descubrimiento</div>
+          <div class="journey-note">Instagram, YouTube, Proptech eventos</div>
+        </div>
+        <div class="journey-step journey-ok">
+          <div class="journey-icon">🌐</div>
+          <div class="journey-label">Primera visita</div>
+          <div class="journey-note">Web profesional, buen diseño</div>
+        </div>
+        <div class="journey-step journey-warn">
+          <div class="journey-icon">🤔</div>
+          <div class="journey-label">Consideración</div>
+          <div class="journey-note">Sin precios visibles — fricción</div>
+        </div>
+        <div class="journey-step journey-warn">
+          <div class="journey-icon">📩</div>
+          <div class="journey-label">Contacto</div>
+          <div class="journey-note">Form /contacto — sin lead magnet</div>
+        </div>
+        <div class="journey-step journey-bad">
+          <div class="journey-icon">❓</div>
+          <div class="journey-label">Post-Venta</div>
+          <div class="journey-note">No visible: sin email, sin onboarding</div>
+        </div>
+        <div class="journey-step journey-bad">
+          <div class="journey-icon">🔄</div>
+          <div class="journey-label">Retención</div>
+          <div class="journey-note">Sin newsletter, sin referidos</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:#6c757d;margin-top:8px;">⚠️ El cliente potencial llega a la web pero no tiene forma de avanzar sin contactar directamente. No hay captura de emails, ni recurso gratuito para nutrir leads que aún no están listos para comprar.</p>
+    </div>
+
+    <!-- Incoherencias -->
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;">Incoherencias y errores detectados</h3>
+
+    <div class="finding finding-error">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">CRÍTICO — Email corporativo: algoritmodigitalarg@gmail.com</div>
+        <div class="finding-desc">Una agencia que cobra por posicionar a otras empresas usa una dirección de Gmail. Esto genera fricción de credibilidad especialmente con inmobiliarias medianas/grandes. El email debería ser contacto@algoritmo-studio.com o hola@algoritmo-studio.com. Es la primera cosa que el visitante ve en el footer y puede ser un factor de decisión.</div>
+        <div class="finding-fix">Configurar email con el dominio propio. Con Google Workspace cuesta ~$6 USD/mes y se mantiene la interfaz de Gmail.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-error">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">CRÍTICO — Sin precios ni rangos visibles</div>
+        <div class="finding-desc">La web no muestra ningún precio, paquete ni rango de inversión. Para el cliente inmobiliario esto genera incertidumbre: "¿puedo pagarlo?" Si el precio es alto, no mostrarlo hace que el prospecto llegue al formulario sin expectativas alineadas, aumentando las llamadas de no-cierre. Si el precio es asequible, no mostrarlo hace perder clientes que asumen que es caro.</div>
+        <div class="finding-fix">Añadir sección de "Inversión" con al menos 3 planes o un rango ("desde X USD/mes"). Alternativamente, añadir "Agenda una sesión de diagnóstico gratis" para calificar sin revelar precio directamente.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-error">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">CRÍTICO — Sin captura de emails ni lead magnet</div>
+        <div class="finding-desc">No hay formulario de newsletter, pop-up, ni recurso gratuito descargable. El 95-97% de los visitantes no contactan en la primera visita. Sin un mecanismo de captura, esos visitantes se van para siempre. Para una agencia B2B con ciclos de venta largos, el email marketing de nurturing es esencial.</div>
+        <div class="finding-fix">Crear un lead magnet relevante: "Guía: cómo calcular el ROAS de tu inmobiliaria" o "Checklist de automatización para inmobiliarias". Añadir formulario de captura en la homepage con ese recurso.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">ADVERTENCIA — Página de proyectos sin descripción de servicios ni resultados</div>
+        <div class="finding-desc">La página /proyectos lista 11 clientes pero sin detallar qué se hizo, qué resultados se obtuvieron ni testimonios. Es una galería sin contexto. El potencial cliente no puede saber "¿esto aplica a mi tipo de inmobiliaria?" ni "¿qué lograron para este cliente?"</div>
+        <div class="finding-fix">Convertir cada proyecto en un caso de éxito con: (1) contexto del cliente, (2) el problema, (3) la solución aplicada, (4) resultados concretos en números, (5) testimonial del cliente.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">ADVERTENCIA — Sin Google Business Profile verificado</div>
+        <div class="finding-desc">No se encontró una ficha de Google Business verificada para Algoritmo Studio. Tienen 3 oficinas (Córdoba, Buenos Aires, Paraná) pero ninguna aparece en búsquedas locales tipo "agencia marketing inmobiliario Córdoba". Es un canal gratuito con alto impacto en búsquedas locales.</div>
+        <div class="finding-fix">Crear y verificar ficha de Google Business para cada oficina. Subir fotos de equipo y oficina. Solicitar reseñas a clientes actuales.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">ADVERTENCIA — La sección "contenido" no tiene contenido publicado</div>
+        <div class="finding-desc">La URL /contenido existe en el sitemap pero al acceder no muestra artículos, podcast ni recursos. La home menciona un podcast. Si el contenido educativo no está en la web, se pierde como activo SEO. Las búsquedas long tail de tipo "cómo generar leads inmobiliarios con Meta Ads" deberían llevar a su blog, no al de la competencia.</div>
+        <div class="finding-fix">Publicar al menos 4 artículos sobre temas de marketing inmobiliario. Embeber los episodios de podcast en la web. El contenido educativo es el principal canal de captación orgánica para agencias B2B.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-icon">🟢</div>
+      <div>
+        <div class="finding-title">OK — Propuesta de valor clara y diferenciada</div>
+        <div class="finding-desc">"La infraestructura de marketing y tecnología que escala tu negocio inmobiliario" es una propuesta de valor sólida y específica. No dice "somos la mejor agencia" sino que comunica un rol concreto (infraestructura), un medio (marketing + tecnología) y un resultado (escala). Bien diferenciado respecto a agencias genéricas.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-icon">🟢</div>
+      <div>
+        <div class="finding-title">OK — Social proof con números reales y muy impresionantes</div>
+        <div class="finding-desc">$1.022M USD en comisiones, 193 ventas, 41.800 contactos son números muy fuertes que generan credibilidad inmediata. Están bien posicionados en la homepage. Los logos de 13 clientes también refuerzan la confianza.</div>
+      </div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-icon">🟢</div>
+      <div>
+        <div class="finding-title">OK — Integraciones CRM bien comunicadas</div>
+        <div class="finding-desc">Tokko Broker, Kommo, KiteProp, Tecno Gestión, Xintel, WhatsApp. Mencionar integraciones nativas con los CRM que usan las inmobiliarias argentinas es un poderoso factor de decisión — elimina la objeción "¿funciona con lo que ya tengo?"</div>
+      </div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-icon">🟢</div>
+      <div>
+        <div class="finding-title">OK — Equipo visible con fotos y roles específicos</div>
+        <div class="finding-desc">6 miembros del equipo con foto, nombre y especialidad. Humaniza la agencia y genera confianza. La presencia de José Ignacio Dalinger como speaker en PropTech Latam Córdoba 2026 añade autoridad al equipo.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECCIÓN 3: META ADS ============ -->
+  <section id="metaads">
+    <div class="section-header">
+      <div class="section-icon icon-purple">📢</div>
+      <div>
+        <div class="section-title">Auditoría Meta Ads — Score: 45/100</div>
+        <div class="section-sub">Anuncios activos, landing pages, coherencia ad↔landing, análisis de la competencia</div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--amarillo);">
+      <h3 style="font-size:15px;margin-bottom:12px;">Estado de los anuncios</h3>
+      <p style="font-size:14px;color:#495057;margin-bottom:12px;">No se encontraron anuncios activos de Algoritmo Studio en la Biblioteca de Meta (la URL de la Ads Library devolvió 403 al intentar acceder de forma automatizada, y las búsquedas no mostraron campañas activas). Sin embargo, se detectaron señales de tracking de tráfico desde Instagram vía UTM params en el link del bio.</p>
+      <div class="finding finding-warn" style="margin:0">
+        <div class="finding-icon">🟡</div>
+        <div>
+          <div class="finding-title">No se confirmaron anuncios activos en Meta Ads</div>
+          <div class="finding-desc">Algoritmo Studio ofrece Meta Ads como servicio principal y tiene certificación de Meta. El hecho de no correr anuncios propios (o no encontrarlos) es una incoherencia que puede afectar la credibilidad ante potenciales clientes que los busquen en la biblioteca de anuncios para evaluar si "aplican lo que predican".</div>
+          <div class="finding-fix">Si corren anuncios y no son visibles: verificar que la página de Facebook esté verificada y los ads publicados correctamente. Si no corren: lanzar al menos una campaña de awareness/retargeting para demostración.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Análisis de la landing (homepage como landing) -->
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--azul)">Análisis de la landing page (homepage como destino del link en bio)</h3>
+
+      <div class="progress-item">
+        <div class="progress-head"><span>Message Match (ad de Instagram → homepage)</span><span style="color:var(--amarillo)">55/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-orange" style="width:55%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Above the Fold</span><span style="color:var(--verde)">70/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-green" style="width:70%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>CTA y Conversión</span><span style="color:var(--rojo)">35/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:35%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Social Proof</span><span style="color:var(--verde)">80/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-green" style="width:80%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Pixel y Tracking</span><span style="color:var(--rojo)">10/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:10%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-head"><span>Velocidad de carga</span><span style="color:var(--rojo)">5/100</span></div>
+        <div class="progress-bar"><div class="progress-fill fill-red" style="width:5%"></div></div>
+      </div>
+    </div>
+
+    <!-- Pack de anuncios sugeridos -->
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--azul)">Pack de 5 anuncios listos para lanzar</h3>
+      <p style="font-size:13px;color:#6c757d;margin-bottom:20px;">Anuncios escritos para el público objetivo de Algoritmo Studio: dueños y directores de inmobiliarias en Argentina que invierten en marketing pero no ven resultados proporcionales.</p>
+
+      <div class="ad-copy">
+        <div class="angle-tag">Ángulo: Resultado concreto</div>
+        <h4>📈 Anuncio 1 — Resultado en números</h4>
+        <p><strong>Hook:</strong> En 12 meses generamos $1.022.000 dólares en comisiones para inmobiliarias argentinas.</p>
+        <p><strong>Copy:</strong> No con magia. Con sistemas.<br><br>Mientras tu competencia sigue apostando a carteles y word-of-mouth, nuestros clientes generan 41.800 contactos calificados al año con Meta Ads, IA de calificación y automatización de WhatsApp.<br><br>193 ventas cerradas. 240 tasaciones. Resultados que se miden en números, no en likes.<br><br>¿Cuántos contactos genera tu inmobiliaria hoy?</p>
+        <p><strong>Headline:</strong> La infraestructura de marketing que escala tu inmobiliaria</p>
+        <p><strong>CTA:</strong> Más información | <strong>Destino:</strong> Landing específica con caso de éxito</p>
+        <p><strong>Formato:</strong> Video 15s con las cifras en pantalla + voz en off | <strong>Briefing creativo:</strong> Infografía animada con las 4 métricas clave, fondo oscuro, tipografía grande</p>
+      </div>
+
+      <div class="ad-copy">
+        <div class="angle-tag">Ángulo: Problema / Dolor</div>
+        <h4>😤 Anuncio 2 — El dolor del marketing sin resultados</h4>
+        <p><strong>Hook:</strong> ¿Seguís pagando una agencia de marketing y no sabés cuántas ventas te generó?</p>
+        <p><strong>Copy:</strong> El problema no es el marketing. Es que nadie te muestra los números.<br><br>En Algoritmo Studio solo trabajamos con inmobiliarias. Sabemos lo que necesitás: leads calificados que quieran comprar o vender ahora, no contactos fantasma que nunca responden.<br><br>Nuestra IA "Sofía" atiende, califica y agenda reuniones 24/7. Tus asesores solo hablan con quien ya está listo para cerrar.<br><br>Así es como se escala una inmobiliaria en 2026.</p>
+        <p><strong>Headline:</strong> Leads inmobiliarios que se cierran, no que se acumulan</p>
+        <p><strong>CTA:</strong> Reservar consultoría | <strong>Destino:</strong> Página /contacto optimizada</p>
+        <p><strong>Formato:</strong> Imagen con texto directo y fondo oscuro | <strong>Briefing creativo:</strong> Foto real de un asesor inmobiliario al teléfono + overlay con "X leads calificados / mes"</p>
+      </div>
+
+      <div class="ad-copy">
+        <div class="angle-tag">Ángulo: Prueba social</div>
+        <h4>🏆 Anuncio 3 — Testimonio de cliente</h4>
+        <p><strong>Hook:</strong> "Antes tardábamos semanas en cerrar un lead. Ahora Sofía los califica en minutos."</p>
+        <p><strong>Copy:</strong> [Nombre del cliente, Inmobiliaria X, Córdoba]<br><br>Esto es lo que pasa cuando tu inmobiliaria deja de depender del boca a boca y empieza a usar infraestructura real de marketing + IA.<br><br>• Meta Ads optimizados para el sector inmobiliario<br>• Atención automática 24/7 vía WhatsApp<br>• Integración directa con tu CRM (Tokko, Kommo, KiteProp...)<br>• Reportes reales de resultados, cada semana<br><br>Agendá una sesión de diagnóstico gratuita →</p>
+        <p><strong>Headline:</strong> Lo que tu inmobiliaria puede lograr con la infraestructura correcta</p>
+        <p><strong>CTA:</strong> Reservar ahora | <strong>Formato:</strong> Carrusel (slide 1: quote, slide 2: resultados, slide 3: servicios, slide 4: CTA)</p>
+      </div>
+
+      <div class="ad-copy">
+        <div class="angle-tag">Ángulo: Curiosidad / Contraste</div>
+        <h4>🤔 Anuncio 4 — El contraste que genera curiosidad</h4>
+        <p><strong>Hook:</strong> Hay inmobiliarias que generan 500 leads al mes. Y otras que llevan 6 meses con la misma base de datos.</p>
+        <p><strong>Copy:</strong> La diferencia no es el presupuesto. Es el sistema.<br><br>Las inmobiliarias que escalan en Argentina tienen algo en común: dejaron de hacer marketing manual y empezaron a construir infraestructura.<br><br>Anuncios que se optimizan solos → IA que califica en tiempo real → CRM que nunca pierde un lead → Asesores que solo hablan con quien está listo para comprar.<br><br>Eso es lo que hacemos en Algoritmo Studio. Y los números lo demuestran.</p>
+        <p><strong>Headline:</strong> El sistema que usan las inmobiliarias que más crecen en Argentina</p>
+        <p><strong>CTA:</strong> Conocer más | <strong>Formato:</strong> Video 30s con before/after</p>
+      </div>
+
+      <div class="ad-copy">
+        <div class="angle-tag">Ángulo: Oferta específica / Lead magnet</div>
+        <h4>🎁 Anuncio 5 — Recurso gratuito (captación de leads fríos)</h4>
+        <p><strong>Hook:</strong> Descargá gratis: el Sistema de Captación de Leads Inmobiliarios que usamos con nuestros clientes</p>
+        <p><strong>Copy:</strong> Incluye:<br>✅ Estructura de campaña Meta Ads para inmobiliarias<br>✅ Plantilla de calificación automática de leads<br>✅ Los 5 errores que matan el ROAS en el sector inmobiliario<br>✅ Calculadora: cuánto debería invertir tu inmobiliaria según su facturación<br><br>Sin costo. Sin tarjeta. Solo descargalo y empezá a aplicarlo esta semana.</p>
+        <p><strong>Headline:</strong> El playbook de marketing inmobiliario que nadie comparte</p>
+        <p><strong>CTA:</strong> Descargar gratis | <strong>Destino:</strong> Landing de captura de email (lead magnet)</p>
+        <p><strong>Formato:</strong> Imagen de mockup del recurso (PDF o guía visual)</p>
+      </div>
+    </div>
+
+    <!-- Coherencia Ad → Landing -->
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--azul)">Análisis de coherencia Instagram → Sitio web</h3>
+      <div class="finding finding-warn">
+        <div class="finding-icon">🟡</div>
+        <div>
+          <div class="finding-title">Message Match parcial: Instagram bio → Homepage</div>
+          <div class="finding-desc">El link del bio de Instagram lleva a la homepage con UTM tracking (utm_source=ig) — bien. Pero la homepage no tiene una bienvenida diferenciada para visitas desde Instagram. Un usuario que viene del perfil de redes sociales espera ver algo que conecte con lo que vio allí. La landing es genérica para cualquier fuente de tráfico.</div>
+          <div class="finding-fix">Crear una landing page específica para tráfico de Instagram (/desde-instagram) con mensaje "Si llegaste desde Instagram, conocés lo que hacemos. Acá te mostramos los números." Redirigir el link del bio a esa landing.</div>
+        </div>
+      </div>
+      <div class="finding finding-error" style="margin-top:10px">
+        <div class="finding-icon">🔴</div>
+        <div>
+          <div class="finding-title">Sin Pixel de Facebook — el retargeting es imposible</div>
+          <div class="finding-desc">Si corren (o quieren correr) Meta Ads hacia su propia web, sin el Pixel instalado no pueden crear audiencias de retargeting de visitantes, no pueden optimizar campañas por conversiones y no pueden medir el ROAS real. Es contradictorio para una agencia que ofrece Meta Ads.</div>
+          <div class="finding-fix">Instalar Meta Pixel en todas las páginas. Configurar eventos: PageView, Lead (cuando alguien envía el formulario de contacto), Contact. Verificar el dominio en Meta Business Manager.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benchmarks -->
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--azul)">Benchmarks Meta Ads — Sector inmobiliario Argentina</h3>
+      <table>
+        <thead>
+          <tr><th>Métrica</th><th>Media sector</th><th>Bueno</th><th>Excelente</th><th>Estado actual</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>CTR (link)</td><td>1.5-2%</td><td>2-3%</td><td>&gt;3%</td><td><span class="pill pill-blue">Sin datos</span></td></tr>
+          <tr><td>CPC</td><td>0.50-1.50 USD</td><td>&lt;0.50 USD</td><td>&lt;0.30 USD</td><td><span class="pill pill-blue">Sin datos</span></td></tr>
+          <tr><td>CPM</td><td>8-15 USD</td><td>&lt;8 USD</td><td>&lt;5 USD</td><td><span class="pill pill-blue">Sin datos</span></td></tr>
+          <tr><td>Tasa conv. landing</td><td>2-5%</td><td>5-10%</td><td>&gt;10%</td><td><span class="pill pill-red">Baja (sin pixel)</span></td></tr>
+          <tr><td>ROAS</td><td>2-3x</td><td>3-5x</td><td>&gt;5x</td><td><span class="pill pill-blue">Sin datos</span></td></tr>
+          <tr><td>CPL (costo por lead)</td><td>15-50 USD</td><td>&lt;15 USD</td><td>&lt;8 USD</td><td><span class="pill pill-blue">Sin datos</span></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12px;color:#6c757d;margin-top:12px;">Sin el Pixel instalado y sin acceso a los anuncios activos, no es posible comparar métricas reales. Se recomienda instalar el Pixel, correr una campaña de prueba y compartir los datos para un análisis real de ROAS.</p>
+    </div>
+  </section>
+
+  <!-- ============ QUICK WINS ============ -->
+  <section id="quickwins">
+    <div class="section-header">
+      <div class="section-icon icon-green">⚡</div>
+      <div>
+        <div class="section-title">Quick Wins — Esta semana</div>
+        <div class="section-sub">5 acciones de alto impacto que se pueden ejecutar en 1-7 días</div>
+      </div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-num">1</div>
+      <h4>Arreglar el title tag y añadir meta description</h4>
+      <p>Cambiar &lt;title&gt;Algoritmo Studio&lt;/title&gt; por "Algoritmo Studio | Marketing Digital para Inmobiliarias en Argentina" y añadir meta description en cada página. Son 20 minutos de trabajo en Next.js con el componente Head.</p>
+      <div class="qw-meta"><span>⏱ 30 minutos</span><span>📈 Impacto en CTR: alto</span><span>💪 Esfuerzo: muy bajo</span></div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-num">2</div>
+      <h4>Instalar Meta Pixel + GA4</h4>
+      <p>Sin el Pixel no hay retargeting, no hay medición de leads, no hay posibilidad de escalar campañas. En Next.js se instala en _app.js en menos de 1 hora. Inmediatamente empieza a construir la audiencia de visitantes para retargeting.</p>
+      <div class="qw-meta"><span>⏱ 1 hora</span><span>📈 Impacto en ads: crítico</span><span>💪 Esfuerzo: bajo</span></div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-num">3</div>
+      <h4>Cambiar el email a dominio propio</h4>
+      <p>Configurar hola@algoritmo-studio.com con Google Workspace o cualquier proveedor. Actualizar el footer de la web, la firma de emails y todos los materiales. Elimina fricción de credibilidad ante clientes corporativos.</p>
+      <div class="qw-meta"><span>⏱ 2 horas</span><span>📈 Impacto en credibilidad: alto</span><span>💪 Esfuerzo: bajo</span></div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-num">4</div>
+      <h4>Crear y verificar Google Business Profile</h4>
+      <p>Reclamar las fichas de las 3 oficinas (Córdoba, Buenos Aires, Paraná). Subir 10 fotos de equipo/oficina. Pedir a los 13 clientes actuales que dejen una reseña. Es tráfico local gratuito de alta intención.</p>
+      <div class="qw-meta"><span>⏱ 3 horas</span><span>📈 Impacto en búsqueda local: muy alto</span><span>💪 Esfuerzo: medio</span></div>
+    </div>
+
+    <div class="qw-card">
+      <div class="qw-num">5</div>
+      <h4>Mover el H1 a la propuesta de valor</h4>
+      <p>Cambiar el H1 de "Algoritmo Studio" a "La infraestructura de marketing y tecnología que escala tu negocio inmobiliario". El nombre de marca ya está en el logo. El H1 es para Google, no para el usuario visual.</p>
+      <div class="qw-meta"><span>⏱ 15 minutos</span><span>📈 Impacto en SEO: alto</span><span>💪 Esfuerzo: muy bajo</span></div>
+    </div>
+  </section>
+
+  <!-- ============ PLAN DE ACCIÓN ============ -->
+  <section id="plan">
+    <div class="section-header">
+      <div class="section-icon icon-red">🗺️</div>
+      <div>
+        <div class="section-title">Plan de Acción Priorizado</div>
+        <div class="section-sub">Ordenado por impacto vs esfuerzo</div>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Prioridad</th><th>Acción</th><th>Impacto</th><th>Esfuerzo</th><th>Área</th><th>Plazo</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill pill-red">P1</span></td>
+            <td>Optimizar velocidad del servidor (TTFB &lt;300ms)</td>
+            <td>🔥 Muy alto</td><td>💪 Alto</td>
+            <td><span class="pill pill-blue">SEO + UX</span></td>
+            <td>1-2 semanas</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-red">P1</span></td>
+            <td>Instalar Meta Pixel + GA4 + eventos de conversión</td>
+            <td>🔥 Muy alto</td><td>💪 Bajo</td>
+            <td><span class="pill pill-blue">Meta Ads</span></td>
+            <td>1 día</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-red">P1</span></td>
+            <td>Arreglar title + meta description en todas las páginas</td>
+            <td>🔥 Muy alto</td><td>💪 Bajo</td>
+            <td><span class="pill pill-blue">SEO</span></td>
+            <td>1 día</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-red">P1</span></td>
+            <td>Cambiar H1 a propuesta de valor con keywords</td>
+            <td>🔥 Alto</td><td>💪 Muy bajo</td>
+            <td><span class="pill pill-blue">SEO</span></td>
+            <td>1 día</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-orange">P2</span></td>
+            <td>Implementar Schema JSON-LD (Organization + FAQPage)</td>
+            <td>🔥 Alto</td><td>💪 Bajo</td>
+            <td><span class="pill pill-blue">SEO</span></td>
+            <td>2-3 días</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-orange">P2</span></td>
+            <td>Configurar email corporativo @algoritmo-studio.com</td>
+            <td>🔥 Alto</td><td>💪 Bajo</td>
+            <td><span class="pill pill-blue">Negocio</span></td>
+            <td>1 día</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-orange">P2</span></td>
+            <td>Crear y verificar Google Business (3 oficinas)</td>
+            <td>🔥 Alto</td><td>💪 Medio</td>
+            <td><span class="pill pill-blue">Negocio + SEO</span></td>
+            <td>1 semana</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-orange">P2</span></td>
+            <td>Añadir lead magnet + formulario de captura en homepage</td>
+            <td>🔥 Alto</td><td>💪 Medio</td>
+            <td><span class="pill pill-blue">Conversión</span></td>
+            <td>1 semana</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-orange">P2</span></td>
+            <td>Lanzar campaña Meta Ads propia (retargeting + awareness)</td>
+            <td>🔥 Alto</td><td>💪 Medio</td>
+            <td><span class="pill pill-blue">Meta Ads</span></td>
+            <td>1-2 semanas</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-green">P3</span></td>
+            <td>Convertir proyectos en casos de éxito con números</td>
+            <td>🔥 Alto</td><td>💪 Medio</td>
+            <td><span class="pill pill-blue">Negocio</span></td>
+            <td>2-3 semanas</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-green">P3</span></td>
+            <td>Añadir precios/planes en la web</td>
+            <td>🔥 Medio</td><td>💪 Bajo</td>
+            <td><span class="pill pill-blue">Negocio</span></td>
+            <td>1 semana</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-green">P3</span></td>
+            <td>Publicar 4 artículos SEO sobre marketing inmobiliario</td>
+            <td>🔥 Alto (largo plazo)</td><td>💪 Alto</td>
+            <td><span class="pill pill-blue">SEO + Contenido</span></td>
+            <td>1 mes</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-green">P3</span></td>
+            <td>Crear canonical tags en todas las páginas</td>
+            <td>🔥 Medio</td><td>💪 Muy bajo</td>
+            <td><span class="pill pill-blue">SEO</span></td>
+            <td>1 día</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-green">P3</span></td>
+            <td>Crear landing page específica para tráfico de Instagram</td>
+            <td>🔥 Medio</td><td>💪 Medio</td>
+            <td><span class="pill pill-blue">Meta Ads + Conv.</span></td>
+            <td>1-2 semanas</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CHECKLIST FINAL -->
+  <section>
+    <div class="section-header">
+      <div class="section-icon icon-green">✅</div>
+      <div>
+        <div class="section-title">Checklist de Implementación</div>
+        <div class="section-sub">Estado actual de los puntos críticos auditados</div>
+      </div>
+    </div>
+    <div class="card">
+      <ul class="checklist">
+        <li class="check-fail">Title tag optimizado con keywords</li>
+        <li class="check-fail">Meta description en todas las páginas</li>
+        <li class="check-fail">H1 con propuesta de valor (no solo nombre de marca)</li>
+        <li class="check-fail">Schema JSON-LD implementado</li>
+        <li class="check-fail">Meta Pixel instalado y configurado</li>
+        <li class="check-fail">Google Analytics 4 instalado</li>
+        <li class="check-fail">Email corporativo (no Gmail)</li>
+        <li class="check-fail">Google Business Profile verificado</li>
+        <li class="check-fail">Lead magnet + captura de emails</li>
+        <li class="check-fail">TTFB &lt; 800ms</li>
+        <li class="check-fail">Canonical tags en todas las páginas</li>
+        <li class="check-fail">Precios o rangos visibles en la web</li>
+        <li class="check-warn">Open Graph completo (parcialmente presente)</li>
+        <li class="check-warn">Contenido en sección /contenido (en desarrollo)</li>
+        <li class="check-warn">Casos de éxito con resultados numéricos</li>
+        <li class="check-ok">HTTPS activo</li>
+        <li class="check-ok">Sitemap.xml presente y actualizado</li>
+        <li class="check-ok">Robots.txt correcto</li>
+        <li class="check-ok">HTML lang="es" definido</li>
+        <li class="check-ok">Diseño responsive</li>
+        <li class="check-ok">Optimización de imágenes con Next.js</li>
+        <li class="check-ok">Propuesta de valor diferenciada</li>
+        <li class="check-ok">Social proof con números reales</li>
+        <li class="check-ok">Equipo visible con fotos</li>
+        <li class="check-ok">Integraciones CRM comunicadas</li>
+        <li class="check-ok">Certificaciones de plataformas mencionadas</li>
+        <li class="check-ok">UTM tracking desde Instagram</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Algoritmo Studio</strong> · algoritmo-studio.com · Auditoría generada el 18 de mayo de 2026<br>
+  <span style="font-size:11px;opacity:0.6">Informe generado por La Tribu Divisual con Claude Code · Datos basados en análisis real de la web pública · Clasificación confidencial</span>
+</footer>
+
+</body>
+</html>
